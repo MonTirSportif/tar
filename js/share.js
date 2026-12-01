@@ -76,7 +76,19 @@
     return wrap;
   }
 
+  /* le bouton « Imprimer » de la page passe dans le menu « Partager » */
+  function addPrint(wrap, pb) {
+    var menu = wrap.querySelector('.share-menu'), btn = wrap.querySelector('.share-btn');
+    var pr = document.createElement('button'); pr.type = 'button'; pr.setAttribute('role', 'menuitem');
+    pr.innerHTML = '<i><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></i>Imprimer / PDF';
+    pr.addEventListener('click', function () { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); setTimeout(function () { pb.click(); }, 50); });
+    menu.insertBefore(pr, menu.firstChild);
+    pb.hidden = true; pb.style.display = 'none';
+  }
   function init() {
+    var pbs = document.querySelectorAll('.print-btn'), pp = null;
+    for (var i = 0; i < pbs.length; i++) { if (/print\(/.test(pbs[i].getAttribute('onclick') || '')) { pp = pbs[i]; break; } }
+    if (pp) { var w = build(); addPrint(w, pp); pp.parentNode.insertBefore(w, pp.nextSibling); return; }
     var pb = document.querySelector('.print-btn');
     if (pb) { pb.parentNode.insertBefore(build(), pb.nextSibling); return; }
     var bk = document.querySelector('.theme-head .back');
