@@ -339,8 +339,36 @@
       '.inst-btn:not([hidden])+.big-btn{margin-left:.4rem}' +
       '@media(max-width:1240px){.inst-btn span{display:none}.inst-btn{padding:0 .7rem}}' +
       'html.mts-big header .inst-btn{height:46px;font-size:1rem}' +
-      '@media print{.inst-btn{display:none!important}}';
+      '#mts-inst-aide{position:fixed;inset:0;z-index:9999;background:rgba(15,20,28,.55);display:flex;align-items:flex-end;justify-content:center;padding:1rem}' +
+      '#mts-inst-aide[hidden]{display:none}' +
+      '#mts-inst-aide .ia-box{position:relative;background:var(--card,#fff);color:var(--txt,#1b2430);border-radius:16px;max-width:26rem;width:100%;padding:1.3rem 1.3rem 1rem;box-shadow:0 10px 40px rgba(0,0,0,.25);font-size:1rem;line-height:1.5}' +
+      '#mts-inst-aide h2{font-size:1.25rem;margin:0 2rem .7rem 0}#mts-inst-aide ol{margin:0 0 .6rem;padding-left:1.3rem}#mts-inst-aide li{margin-bottom:.5rem}' +
+      '#mts-inst-aide .ia-n{margin:.3rem 0 0;font-size:.9rem;color:var(--mut,#5a6676)}#mts-inst-aide .ia-n a{color:var(--acc,#e0601f)}' +
+      '#mts-inst-aide .ia-x{position:absolute;top:.5rem;right:.6rem;border:0;background:none;font-size:1.8rem;line-height:1;cursor:pointer;color:inherit}' +
+      '@media print{.inst-btn,#mts-inst-aide{display:none!important}}';
     document.head.appendChild(st);
+  }
+
+  /* Sur iPhone/iPad, Safari ne permet pas l'installation en un clic : on explique les étapes sur place, pour CE site */
+  function aide() {
+    var old = document.getElementById('mts-inst-aide'); if (old) { old.hidden = false; return; }
+    var m = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    var nom = m ? m.content : 'MonTirSportif';
+    var share = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Partager" style="vertical-align:-4px"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M5 11v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/></svg>';
+    var d = document.createElement('div'); d.id = 'mts-inst-aide';
+    d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'mts-inst-t');
+    d.innerHTML = '<div class="ia-box"><button type="button" class="ia-x" aria-label="Fermer">×</button>' +
+      '<h2 id="mts-inst-t">Installer l’appli ' + nom + '</h2>' +
+      '<ol><li>Touchez le bouton <b>Partager</b> ' + share + ' de Safari (en bas de l’écran sur iPhone, en haut sur iPad).</li>' +
+      '<li>Faites défiler et touchez <b>Sur l’écran d’accueil</b>.</li>' +
+      '<li>Touchez <b>Ajouter</b> : l’icône <b>' + nom + '</b> apparaît sur votre écran d’accueil.</li></ol>' +
+      '<p class="ia-n">Pas de bouton Partager ? Ouvrez cette page dans Safari.</p>' +
+      '<p class="ia-n"><a href="' + GUIDE + '#iphone" target="_blank" rel="noopener">Mode d’emploi complet ↗</a></p></div>';
+    function close() { d.hidden = true; }
+    d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('.ia-x')) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    document.body.appendChild(d);
+    d.querySelector('.ia-x').focus();
   }
 
   var b = null;
@@ -357,7 +385,7 @@
         evt.prompt();
         evt.userChoice.then(function (c) { if (c.outcome === 'accepted') b.hidden = true; evt = null; show(); });
       } else {
-        location.href = GUIDE + (ios ? '#iphone' : '');
+        aide();
       }
     });
     bar.insertBefore(b, bar.querySelector('.big-btn') || bar.querySelector('.burger') || bar.querySelector('.srch-btn') || null);
