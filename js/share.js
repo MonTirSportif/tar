@@ -98,3 +98,25 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
+
+/* MonTirSportif – en-tête (logo) et pied de page (liste des sites) des impressions et PDF */
+(function () {
+  var me = document.currentScript, base = me ? me.src.replace(/js\/share\.js(\?.*)?$/, '') : '';
+  var S = [['pistol', 'Pistolet'], ['rifle', 'Carabine'], ['edt', 'École de tir'], ['handi', 'Handi'], ['club', 'Club'], ['sq', 'SQ'], ['tar', 'TAR'], ['thot', 'Thot'], ['actu', 'Actu']];
+  var host = location.hostname, cur = S.filter(function (s) { return host.indexOf(s[0] + '.') === 0; })[0];
+  var head = '<div class="mts-ph"><img src="' + base + 'img/logo.png" alt="MonTirSportif" width="700" height="449"><span>' + (cur ? 'Site ' + cur[1] + ' · ' + cur[0] + '.montirsportif.com' : 'montirsportif.com') + '</span></div>';
+  var foot = '<div class="mts-pf"><b>Les sites MonTirSportif</b> : ' + S.map(function (s) { return s[1] + ' ' + s[0] + '.montirsportif.com'; }).join(' · ') + '</div>';
+  window.MTS_PRINT = { head: head, foot: foot };
+  var st = document.createElement('style');
+  st.textContent = '.mts-ph,.mts-pf{display:none}' +
+    '@media print{.mts-ph{display:flex!important;align-items:center;justify-content:space-between;gap:6mm;border-bottom:1px solid #999;padding-bottom:3mm;margin-bottom:5mm}' +
+    '.mts-ph img{height:14mm;width:auto!important}.mts-ph span{font-size:9pt;color:#444}' +
+    '.mts-pf{display:block!important;break-inside:avoid;border-top:1px solid #999;margin-top:6mm;padding-top:2.5mm;font-size:8pt;line-height:1.45;color:#444}}';
+  document.head.appendChild(st);
+  function add() {
+    if (document.querySelector('.mts-ph')) return;
+    var h = document.createElement('div'); h.innerHTML = head; document.body.insertBefore(h.firstChild, document.body.firstChild);
+    var f = document.createElement('div'); f.innerHTML = foot; document.body.appendChild(f.firstChild);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
+})();
