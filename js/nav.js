@@ -327,7 +327,19 @@
 
   var GUIDE = 'https://pistol.montirsportif.com/installer-appli.html';
   var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  if (standalone) return;
+  /* Dans une appli installée : les liens vers un AUTRE site MonTirSportif s'ouvrent toujours dans le navigateur,
+     pour garder l'appli intacte et avoir un comportement prévisible. */
+  if (standalone) {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      var h = a.hostname || '';
+      if (h !== location.hostname && /(^|\.)montirsportif\.(com|fr)$/i.test(h)) {
+        a.target = '_blank'; a.rel = 'noopener';
+      }
+    }, true);
+    return;
+  }
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var evt = null;
 
