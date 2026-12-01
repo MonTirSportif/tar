@@ -87,7 +87,7 @@
     d.className = 'crumbs'; d.setAttribute('role', 'navigation'); d.setAttribute('aria-label', "Fil d'Ariane");
     /* site où l'on est + changement de site */
     var sw = document.createElement('span'); sw.className = 'site-sw'; sw.setAttribute('role', 'group'); sw.setAttribute('aria-label', 'Changer de site');
-    sw.innerHTML = '<span class="on" aria-current="true" title="Vous êtes sur le site TAR"><img class="sw-ico" src="' + rel('img/picto-tar-fftir.png') + '" alt="">Site TAR</span><a href="https://pistol.montirsportif.com/" title="Aller sur le site Pistolet"><img class="sw-ico" src="' + rel('img/picto-pistolet-fftir.png') + '" alt="">Pistolet</a><a href="https://rifle.montirsportif.com/" title="Aller sur le site Carabine"><img class="sw-ico" src="' + rel('img/picto-carabine-fftir.png') + '" alt="">Carabine</a><a href="https://edt.montirsportif.com/" title="Aller sur le site École de tir"><img class="sw-ico" src="' + rel('img/fftir-ecole-de-tir.png') + '" alt="">École de tir</a><a href="https://sq.montirsportif.com/" title="Aller sur SQ (cible électronique Sport Quantum)"><img class="sw-ico" src="' + rel('img/picto-sq.png') + '" alt="">SQ</a><a href="https://thot.montirsportif.com/" title="Aller sur le site Thot"><img class="sw-ico" src="' + rel('img/picto-thot.png') + '" alt="">Thot</a>';
+    sw.innerHTML = '<span class="on" aria-current="true" title="Vous êtes sur le site TAR"><img class="sw-ico" src="' + rel('img/picto-tar-fftir.png') + '" alt="">Site TAR</span><a href="https://pistol.montirsportif.com/" title="Aller sur le site Pistolet"><img class="sw-ico" src="' + rel('img/picto-pistolet-fftir.png') + '" alt="">Pistolet</a><a href="https://rifle.montirsportif.com/" title="Aller sur le site Carabine"><img class="sw-ico" src="' + rel('img/picto-carabine-fftir.png') + '" alt="">Carabine</a><a href="https://edt.montirsportif.com/" title="Aller sur le site École de tir"><img class="sw-ico" src="' + rel('img/fftir-ecole-de-tir.png') + '" alt="">École de tir</a><a href="https://sq.montirsportif.com/" title="Aller sur SQ (cible électronique Sport Quantum)"><img class="sw-ico" src="' + rel('img/picto-sq.png') + '" alt="">SQ</a><a href="https://thot.montirsportif.com/" title="Aller sur le site Thot"><img class="sw-ico" src="' + rel('img/picto-thot.png') + '" alt="">Thot</a><a href="https://actu.montirsportif.com/" title="Aller sur le site Actu (l’actualité du tir sportif)"><img class="sw-ico" src="' + rel('img/picto-actu.png') + '" alt="">Actu</a>';
     d.appendChild(sw);
     var s0 = document.createElement('span'); s0.className = 'sep'; s0.textContent = '›'; d.appendChild(s0);
     chain.forEach(function (c, i) {
@@ -139,7 +139,7 @@
     add(rel('navigation.html'), ico('compass') + 'Naviguer dans le site');
     add(rel('plan-du-site.html'), ico('map') + 'Plan du site');
     h('Aussi chez MonTirSportif');
-    [['https://pistol.montirsportif.com/', 'Le site Pistolet ↗'], ['https://rifle.montirsportif.com/', 'Le site Carabine ↗'], ['https://edt.montirsportif.com/', 'Le site École de tir ↗'], ['https://sq.montirsportif.com/', 'SQ ↗'], ['https://thot.montirsportif.com/', 'Le site Thot ↗'], ['https://club.montirsportif.com/', 'Le site Club ↗']].forEach(function (x) { var l = add(x[0], x[1]); l.target = '_blank'; l.rel = 'noopener'; });
+    [['https://pistol.montirsportif.com/', 'Le site Pistolet ↗'], ['https://rifle.montirsportif.com/', 'Le site Carabine ↗'], ['https://edt.montirsportif.com/', 'Le site École de tir ↗'], ['https://sq.montirsportif.com/', 'SQ ↗'], ['https://thot.montirsportif.com/', 'Le site Thot ↗'], ['https://club.montirsportif.com/', 'Le site Club ↗'], ['https://actu.montirsportif.com/', 'Le site Actu ↗']].forEach(function (x) { var l = add(x[0], x[1]); l.target = '_blank'; l.rel = 'noopener'; });
     document.body.appendChild(m);
 
     function place() { var r = document.querySelector('header').getBoundingClientRect(); m.style.top = Math.max(0, r.bottom) + 'px'; }
@@ -255,7 +255,8 @@
     ['tar', 'TAR', 'Tir aux armes réglementaires', 'picto-tar-fftir.png'],
     ['handi', 'Handi', 'Handi-tir et para-tir', 'picto-handy.png'],
     ['club', 'Club', 'La vie du club', 'picto-club.png'],
-    ['thot', 'Thot', 'Le dieu égyptien de l’écriture', 'picto-thot.png']
+    ['thot', 'Thot', 'Le dieu égyptien de l’écriture', 'picto-thot.png'],
+    ['actu', 'Actu', 'L’actualité du tir sportif', 'picto-actu.png']
   ];
   if (!document.getElementById('mts-sitesw-css')) {
     var st = document.createElement('style'); st.id = 'mts-sitesw-css';
