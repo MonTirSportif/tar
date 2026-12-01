@@ -314,3 +314,15 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 0); }); else setTimeout(build, 0);
 })();
+
+/* MonTirSportif – application installable et fonctionnement hors connexion (voir sw.js) */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+  var s = document.currentScript;
+  var base = s && s.src ? s.src.replace(/js\/nav\.js(\?.*)?$/, '') : '';
+  if (!base) return;
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register(base + 'sw.js', { scope: base }).catch(function () {});
+  });
+})();

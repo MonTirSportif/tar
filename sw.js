@@ -1,0 +1,106 @@
+/* MonTirSportif – site TAR : fonctionnement hors connexion (application installable).
+   À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
+var VERSION = 'mts-tar-2026-12-01a';
+var PRECACHE = [
+  "./",
+  "annonce.html",
+  "c-est-nouveau.html",
+  "deroulement.html",
+  "encadrer.html",
+  "epreuves.html",
+  "epreuves/810-fusil-repetition.html",
+  "epreuves/811-fusil-modifie-gc.html",
+  "epreuves/812-fusil-modifie-pc.html",
+  "epreuves/813-fusil-assis.html",
+  "epreuves/815-fusil-semi-auto-gc.html",
+  "epreuves/816-fusil-semi-auto-pc.html",
+  "epreuves/820-carabine-initiation.html",
+  "epreuves/821-carabine-semi-auto.html",
+  "epreuves/822-carabine-assis.html",
+  "epreuves/823-carabine-match.html",
+  "epreuves/830-armes-recentes.html",
+  "epreuves/831-vitesse-reglementaire.html",
+  "epreuves/832-armes-authentiques.html",
+  "index.html",
+  "le-club.html",
+  "moniteur-tar.html",
+  "navigation.html",
+  "plan-du-site.html",
+  "securite-pas-de-tir.html",
+  "technique.html",
+  "techniques-tar.html",
+  "offline.html",
+  "css/site.css?v=20261124t",
+  "fonts/barlow-condensed-latin-600-normal.woff2",
+  "fonts/barlow-condensed-latin-700-normal.woff2",
+  "fonts/inter-latin-400-normal.woff2",
+  "fonts/inter-latin-500-normal.woff2",
+  "fonts/inter-latin-600-normal.woff2",
+  "img/app/apple-touch-icon.png",
+  "img/app/icone-192.png",
+  "img/app/icone-512.png",
+  "img/coeur.png",
+  "img/fftir-ecole-de-tir.png",
+  "img/logo.png",
+  "img/picto-actu.png",
+  "img/picto-carabine-fftir.png",
+  "img/picto-pistolet-fftir.png",
+  "img/picto-sq.png",
+  "img/picto-tar-fftir.png",
+  "img/picto-thot.png",
+  "js/listen.js",
+  "js/nav.js?v=20261201club",
+  "js/search.js",
+  "js/share.js?v=20261201b",
+  "manifest.webmanifest"
+];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(VERSION).then(function (c) {
+    return Promise.all(PRECACHE.map(function (u) {
+      return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
+    }));
+  }).then(function () { return self.skipWaiting(); }));
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.filter(function (k) { return k.indexOf('mts-tar-') === 0 && k !== VERSION; })
+      .map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+
+function fromCache(req) {
+  return caches.match(req).then(function (r) { return r || caches.match(req, { ignoreSearch: true }); });
+}
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== location.origin) return; /* Google, YouTube… : jamais interceptés */
+
+  /* Pages : réseau d'abord (pour avoir la dernière version), sinon la copie enregistrée */
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then(function (res) {
+      if (res.ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); }); }
+      return res;
+    }).catch(function () {
+      return fromCache(req).then(function (r) { return r || caches.match('offline.html'); });
+    }));
+    return;
+  }
+
+  /* Fichiers (CSS, JS, images, polices) : la copie enregistrée tout de suite, mise à jour en arrière-plan */
+  if (/\.(pdf|mp4)$/i.test(url.pathname)) return; /* gros documents : pas enregistrés */
+  /* Une adresse exacte déjà enregistrée sert tout de suite. Une nouvelle adresse (ex. site.css?v=nouvelle)
+     passe par le réseau : changer le ?v= d'un fichier le met donc à jour immédiatement. */
+  e.respondWith(caches.match(req).then(function (cached) {
+    var net = fetch(req).then(function (res) {
+      if (res.ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); }); }
+      return res;
+    });
+    if (cached) { net.catch(function () {}); return cached; }
+    return net.catch(function () { return caches.match(req, { ignoreSearch: true }); });
+  }));
+});
