@@ -25,5 +25,19 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Les épreuves",
+      "url": "epreuves.html"
+    },
+    {
+      "name": "Sécurité",
+      "url": "securite-pas-de-tir.html"
+    },
+    {
+      "name": "Mon annonce",
+      "url": "annonce.html"
+    }
   ]
 }

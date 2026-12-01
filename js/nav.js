@@ -46,6 +46,7 @@
     'annonce.html': ['Mon annonce', 'index.html'],
     'plan-du-site.html': ['Plan du site', 'index.html']
   };
+  window.MTS_T = T; window.MTS_KEY = key; window.MTS_BASE = base;
 
   var css = '' +
     /* fil d'Ariane */
@@ -314,6 +315,157 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 0); }); else setTimeout(build, 0);
 })();
+
+/* MonTirSportif – navigation+ : pages voisines, Mes pages (favoris), barre d'onglets de l'appli, repères hors connexion */
+(function () {
+  var T = window.MTS_T || {}, key = window.MTS_KEY || '', base = window.MTS_BASE || '';
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var FK = 'mts-fav';
+  var SKIP = /^(plan-du-site|c-est-nouveau|navigation|mentions-legales|confidentialite|installer-appli|offline|404)\.html$/;
+
+  var st = document.createElement('style'); st.id = 'mts-navplus-css';
+  st.textContent =
+    '.mts-pn{display:flex;justify-content:space-between;gap:1rem;margin:2.5rem 0 1rem;padding-top:1.2rem;border-top:1px solid var(--line,#d5dbe3)}' +
+    '.mts-pn a{display:flex;flex-direction:column;max-width:48%;text-decoration:none;color:var(--txt,#1b2430);border:1px solid var(--line,#d5dbe3);background:var(--card,#fff);border-radius:12px;padding:.6rem .9rem}' +
+    '.mts-pn a:hover{border-color:var(--acc,#e0601f)}.mts-pn small{color:var(--mut,#5a6676);font-size:.78rem}.mts-pn b{font-weight:600}.mts-pn .nx{margin-left:auto;text-align:right}' +
+    '.fav-btn{border:1px solid var(--line,#d5dbe3);background:var(--card,#fff);color:var(--txt,#1b2430);border-radius:99px;padding:.35rem .85rem;font:inherit;font-size:.85rem;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;margin-left:.4rem}' +
+    '.fav-btn:hover{border-color:var(--acc,#e0601f)}.fav-btn[aria-pressed="true"]{border-color:var(--acc,#e0601f);color:var(--acc,#e0601f)}' +
+    '#mts-fav-pan{position:fixed;inset:0;z-index:9998;background:rgba(15,20,28,.55);display:flex;align-items:flex-end;justify-content:center;padding:1rem}#mts-fav-pan[hidden]{display:none}' +
+    '#mts-fav-pan .fp{position:relative;background:var(--card,#fff);color:var(--txt,#1b2430);border-radius:16px;max-width:30rem;width:100%;max-height:75vh;overflow:auto;padding:1.2rem 1.2rem 1rem;box-shadow:0 10px 40px rgba(0,0,0,.25)}' +
+    '#mts-fav-pan h2{font-size:1.25rem;margin:0 2rem .6rem 0}#mts-fav-pan ul{list-style:none;padding:0;margin:0}#mts-fav-pan li{display:flex;align-items:center;gap:.5rem;border-bottom:1px solid var(--line,#d5dbe3)}' +
+    '#mts-fav-pan li a{flex:1;padding:.65rem 0;color:var(--txt,#1b2430);text-decoration:none;font-weight:500}#mts-fav-pan li button{border:0;background:none;font-size:1.3rem;color:var(--mut,#5a6676);cursor:pointer;padding:.2rem .4rem}' +
+    '#mts-fav-pan .fp-x{position:absolute;top:.5rem;right:.6rem;border:0;background:none;font-size:1.8rem;line-height:1;cursor:pointer;color:inherit}#mts-fav-pan .fp-n{color:var(--mut,#5a6676);font-size:.92rem;margin:.6rem 0 0}' +
+    '.mts-tabs{display:none}' +
+    '@media(max-width:900px){html.mts-app .mts-tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9000;background:var(--card,#fff);border-top:1px solid var(--line,#d5dbe3);padding:.25rem .3rem calc(.25rem + env(safe-area-inset-bottom))}' +
+    'html.mts-app body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}html.mts-app .totop{bottom:calc(76px + env(safe-area-inset-bottom))!important}}' +
+    '.mts-tabs a,.mts-tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:.1rem;border:0;background:none;font:inherit;font-size:.72rem;color:var(--mut,#5a6676);text-decoration:none;padding:.35rem 0;cursor:pointer}' +
+    '.mts-tabs svg{width:22px;height:22px}.mts-tabs .on{color:var(--acc,#e0601f)}' +
+    '#mts-offline{position:fixed;left:50%;transform:translateX(-50%);bottom:1rem;z-index:9001;background:#1b2430;color:#fff;border-radius:99px;padding:.5rem 1rem;font-size:.85rem;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:calc(100% - 2rem);text-align:center}' +
+    '@media(max-width:900px){html.mts-app #mts-offline{bottom:calc(76px + env(safe-area-inset-bottom))}}#mts-offline[hidden]{display:none}' +
+    '.mts-off-ok::after{content:" ✓";color:#1f7a3d;font-weight:700}.mts-off-legend{font-size:.9rem;color:var(--mut,#5a6676)}' +
+    '@media print{.mts-pn,.fav-btn,.mts-tabs,#mts-offline,#mts-fav-pan{display:none!important}}';
+  document.head.appendChild(st);
+  if (standalone) document.documentElement.classList.add('mts-app');
+
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function title() {
+    var h = document.querySelector('main h1');
+    var t = h ? h.textContent : document.title.split(' – ')[0];
+    return (T[key] && T[key][0]) || t.replace(/\s+/g, ' ').trim();
+  }
+
+  /* ---------- Pages voisines (précédente / suivante) ---------- */
+  function pn() {
+    var main = document.querySelector('main'); if (!main || !T[key] || document.querySelector('.nextnav') || SKIP.test(key) || key === 'index.html') return;
+    var par = T[key][1]; if (par === null || par === undefined) return;
+    var sib = Object.keys(T).filter(function (k) { return T[k][1] === par && k.indexOf('#') < 0 && !SKIP.test(k); });
+    var i = sib.indexOf(key); if (i < 0 || sib.length < 2) return;
+    var p = sib[i - 1], n = sib[i + 1]; if (!p && !n) return;
+    var nav = document.createElement('nav'); nav.className = 'mts-pn'; nav.setAttribute('aria-label', 'Pages voisines');
+    nav.innerHTML = (p ? '<a class="pv" href="' + base + p + '"><small>← Page précédente</small><b>' + esc(T[p][0]) + '</b></a>' : '') +
+      (n ? '<a class="nx" href="' + base + n + '"><small>Page suivante →</small><b>' + esc(T[n][0]) + '</b></a>' : '');
+    var ps = main.querySelector('.print-src'); main.insertBefore(nav, ps || null);
+  }
+
+  /* ---------- Mes pages (favoris, enregistrés sur l'appareil) ---------- */
+  function favs() { try { return JSON.parse(localStorage.getItem(FK) || '[]'); } catch (e) { return []; } }
+  function save(l) { try { localStorage.setItem(FK, JSON.stringify(l)); } catch (e) {} }
+  function isFav() { return favs().some(function (f) { return f.u === key; }); }
+  function syncBtn() {
+    var b = document.querySelector('.fav-btn'); if (!b) return; var on = isFav();
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.innerHTML = (on ? '★' : '☆') + '<span>' + (on ? 'Dans mes pages' : 'Mes pages') + '</span>';
+    b.title = on ? 'Retirer cette page de « Mes pages »' : 'Ajouter cette page à « Mes pages » (enregistré sur cet appareil)';
+  }
+  function toggle() {
+    var l = favs(), i = -1; l.forEach(function (f, j) { if (f.u === key) i = j; });
+    if (i >= 0) l.splice(i, 1); else l.unshift({ u: key, t: title() });
+    save(l); syncBtn(); render();
+  }
+  var pan = null;
+  function render() {
+    if (!pan) return; var l = favs(), ul = pan.querySelector('ul'), n = pan.querySelector('.fp-n');
+    ul.innerHTML = l.map(function (f, j) { return '<li><a href="' + base + f.u + '">★ ' + esc(f.t) + '</a><button type="button" data-i="' + j + '" aria-label="Retirer ' + esc(f.t) + '">×</button></li>'; }).join('');
+    n.textContent = l.length ? 'Enregistré sur cet appareil, pour ce site.' : 'Aucune page pour l’instant. Touchez ☆ Mes pages en haut d’une page pour l’ajouter ici.';
+  }
+  function openPan() {
+    if (!pan) {
+      pan = document.createElement('div'); pan.id = 'mts-fav-pan'; pan.setAttribute('role', 'dialog'); pan.setAttribute('aria-modal', 'true'); pan.setAttribute('aria-label', 'Mes pages');
+      pan.innerHTML = '<div class="fp"><button type="button" class="fp-x" aria-label="Fermer">×</button><h2>★ Mes pages</h2><ul></ul><p class="fp-n"></p></div>';
+      pan.addEventListener('click', function (e) {
+        var rm = e.target.closest('li button');
+        if (rm) { var l = favs(); l.splice(+rm.dataset.i, 1); save(l); render(); syncBtn(); return; }
+        if (e.target === pan || e.target.closest('.fp-x') || e.target.closest('li a')) pan.hidden = true;
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pan) pan.hidden = true; });
+      document.body.appendChild(pan);
+    }
+    render(); pan.hidden = false; var x = pan.querySelector('.fp-x'); if (x) x.focus();
+  }
+  window.mtsFav = { open: openPan };
+  function favUi() {
+    if (document.querySelector('.theme-head') && !document.getElementById('introuvable') && key !== 'index.html' && !SKIP.test(key) && !document.querySelector('.fav-btn')) {
+      var ref = document.querySelector('.theme-head .lis-btn') || document.querySelector('.theme-head .share-wrap') || document.querySelector('.theme-head .back');
+      if (ref) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'fav-btn';
+        b.addEventListener('click', toggle);
+        ref.parentNode.insertBefore(b, ref.nextSibling); syncBtn();
+      }
+    }
+    var fl = document.querySelector('footer .foot-links');
+    if (fl && !fl.querySelector('.fav-open')) {
+      var a = document.createElement('a'); a.href = '#'; a.className = 'fav-open'; a.textContent = '★ Mes pages';
+      a.addEventListener('click', function (e) { e.preventDefault(); openPan(); });
+      fl.appendChild(document.createTextNode(' · ')); fl.appendChild(a);
+    }
+  }
+
+  /* ---------- Barre d'onglets (appli installée, sur téléphone) ---------- */
+  function ico(p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
+  function tabs() {
+    if (!standalone || document.querySelector('.mts-tabs')) return;
+    var t = document.createElement('nav'); t.className = 'mts-tabs'; t.setAttribute('aria-label', 'Navigation de l’appli');
+    t.innerHTML =
+      '<a href="' + base + '"' + (key === 'index.html' ? ' class="on" aria-current="page"' : '') + '>' + ico('<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>') + 'Accueil</a>' +
+      '<button type="button" data-t="s">' + ico('<circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/>') + 'Rechercher</button>' +
+      '<button type="button" data-t="f">' + ico('<polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>') + 'Mes pages</button>' +
+      '<button type="button" data-t="m">' + ico('<line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>') + 'Menu</button>';
+    t.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.t === 's') { if (window.mtsSearch) window.mtsSearch(); else { var sb = document.getElementById('srch-btn'); if (sb) sb.click(); } }
+      else if (b.dataset.t === 'f') openPan();
+      else if (b.dataset.t === 'm') { var bg = document.querySelector('header .burger'); if (bg) { window.scrollTo({ top: 0 }); bg.click(); } else location.href = base + 'plan-du-site.html'; }
+    });
+    document.body.appendChild(t);
+  }
+
+  /* ---------- Repères hors connexion ---------- */
+  function offline() {
+    var d = document.getElementById('mts-offline');
+    if (!d) { d = document.createElement('div'); d.id = 'mts-offline'; d.setAttribute('role', 'status'); d.hidden = true; d.textContent = 'Hors connexion : les pages déjà enregistrées restent disponibles.'; document.body.appendChild(d); }
+    d.hidden = navigator.onLine !== false;
+  }
+  function planMarks() {
+    if (key !== 'plan-du-site.html' || !('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+    var links = [].slice.call(document.querySelectorAll('main a[href]')).filter(function (a) { return a.origin === location.origin && /\.html$|\/$/.test(a.pathname); });
+    var any = 0, n = links.length; if (!n) return;
+    links.forEach(function (a) {
+      caches.match(a.href.split('#')[0], { ignoreSearch: true }).then(function (r) {
+        if (r) { a.classList.add('mts-off-ok'); a.title = 'Disponible hors connexion sur cet appareil'; any++; }
+        if (--n === 0 && any) {
+          var h = document.querySelector('main h1');
+          if (h && !document.querySelector('.mts-off-legend')) { var p = document.createElement('p'); p.className = 'mts-off-legend'; p.innerHTML = '<span style="color:#1f7a3d;font-weight:700">✓</span> = page disponible hors connexion sur cet appareil.'; var hd = h.closest('.theme-head') || h.parentNode; hd.appendChild(p); }
+        }
+      });
+    });
+  }
+
+  function init() { pn(); tabs(); offline(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  window.addEventListener('load', function () { favUi(); setTimeout(planMarks, 300); });
+  window.addEventListener('online', offline); window.addEventListener('offline', offline);
+})();
+/* fin navigation+ */
 
 /* MonTirSportif – application installable et fonctionnement hors connexion (voir sw.js) + bouton « Installer » */
 (function () {
