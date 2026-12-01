@@ -315,14 +315,55 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 0); }); else setTimeout(build, 0);
 })();
 
-/* MonTirSportif – application installable et fonctionnement hors connexion (voir sw.js) */
+/* MonTirSportif – application installable et fonctionnement hors connexion (voir sw.js) + bouton « Installer » */
 (function () {
-  if (!('serviceWorker' in navigator)) return;
-  if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
   var s = document.currentScript;
   var base = s && s.src ? s.src.replace(/js\/nav\.js(\?.*)?$/, '') : '';
-  if (!base) return;
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register(base + 'sw.js', { scope: base }).catch(function () {});
-  });
+  if ('serviceWorker' in navigator && base && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register(base + 'sw.js', { scope: base }).catch(function () {});
+    });
+  }
+
+  var GUIDE = 'https://pistol.montirsportif.com/installer-appli.html';
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  if (standalone) return;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var evt = null;
+
+  if (!document.getElementById('mts-inst-css')) {
+    var st = document.createElement('style'); st.id = 'mts-inst-css';
+    st.textContent =
+      '.inst-btn{display:inline-flex;align-items:center;gap:.35rem;flex:none;margin-left:auto;border:1px solid var(--acc,#e0601f);background:var(--acc,#e0601f);color:#fff;border-radius:99px;height:38px;padding:0 .8rem;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}' +
+      '.inst-btn[hidden]{display:none}.inst-btn:hover{filter:brightness(.92)}.inst-btn svg{width:1.05rem;height:1.05rem}' +
+      '.inst-btn:not([hidden])+.big-btn{margin-left:.4rem}' +
+      '@media(max-width:1240px){.inst-btn span{display:none}.inst-btn{padding:0 .7rem}}' +
+      'html.mts-big header .inst-btn{height:46px;font-size:1rem}' +
+      '@media print{.inst-btn{display:none!important}}';
+    document.head.appendChild(st);
+  }
+
+  var b = null;
+  function show() { if (b) b.hidden = !(evt || ios); }
+  function btn() {
+    var bar = document.querySelector('header .bar');
+    if (!bar || bar.querySelector('.inst-btn')) return;
+    b = document.createElement('button'); b.type = 'button'; b.className = 'inst-btn'; b.hidden = true;
+    b.title = 'Installer ce site comme une appli sur votre appareil (utilisable même sans réseau)';
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg><span>Installer l’appli</span>';
+    b.setAttribute('aria-label', 'Installer l’appli');
+    b.addEventListener('click', function () {
+      if (evt) {
+        evt.prompt();
+        evt.userChoice.then(function (c) { if (c.outcome === 'accepted') b.hidden = true; evt = null; show(); });
+      } else {
+        location.href = GUIDE + (ios ? '#iphone' : '');
+      }
+    });
+    bar.insertBefore(b, bar.querySelector('.big-btn') || bar.querySelector('.burger') || bar.querySelector('.srch-btn') || null);
+    show();
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); evt = e; show(); });
+  window.addEventListener('appinstalled', function () { evt = null; if (b) b.hidden = true; });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', btn); else btn();
 })();
