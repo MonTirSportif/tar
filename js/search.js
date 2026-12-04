@@ -1,7 +1,7 @@
 (function(){
 /* MonTirSportif – recherche : ce site d'abord, puis les autres sites MonTirSportif */
 var SELF="tar";
-var SITES=[["pistol","Pistolet"],["rifle","Carabine"],["edt","École de tir"],["sq","SQ"],["thot","Thot"],["tar","TAR"],["handi","Handi"],["club","Club"],["actu","Actu"]];
+var SITES=[["pistol","Pistolet"],["prep","Préparation"],["rifle","Carabine"],["edt","École de tir"],["sq","SQ"],["thot","Thot"],["tar","TAR"],["handi","Handi"],["club","Club"],["actu","Actu"]];
 var s=document.currentScript,base=(s&&s.getAttribute("data-base"))||"",idx=null,loading=false,sel=-1,other=null,otherLoading=false,otherFail=0;
 var btn=document.getElementById("srch-btn");if(!btn)return;
 var o=document.createElement("div");o.className="srch";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","Rechercher dans les sites MonTirSportif");

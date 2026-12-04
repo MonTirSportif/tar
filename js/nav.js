@@ -250,6 +250,7 @@
   var base = me ? me.src.replace(/js\/nav\.js(\?.*)?$/, '') : '';
   var S = [
     ['pistol', 'Pistolet', 'Pistolet ISSF', 'picto-pistolet-fftir.png'],
+    ['prep', 'Préparation', 'La préparation du tireur', 'picto-prep.png'],
     ['rifle', 'Carabine', 'Carabine ISSF', 'picto-carabine-fftir.png'],
     ['edt', 'École de tir', 'Les jeunes de 7 à 14 ans', 'fftir-ecole-de-tir.png'],
     ['sq', 'SQ', 'Cible électronique Sport Quantum', 'picto-sq.png'],
@@ -283,7 +284,7 @@
     for (var i = 0; i < S.length; i++) if (S[i][0] === h) return S[i][0];
     var t = (sw.querySelector('.on') || sw).textContent || '';
     for (var j = 0; j < S.length; j++) if (t.indexOf(S[j][1]) >= 0) return S[j][0];
-    var m = location.pathname.match(/\/(pistol|rifle|edt|sq|thot|tar|handi|club)\//); return m ? m[1] : 'pistol';
+    var m = location.pathname.match(/\/(pistol|prep|rifle|edt|sq|thot|tar|handi|club|actu)\//); return m ? m[1] : 'pistol';
   }
   function build() {
     var sw = document.querySelector('.crumbs .site-sw');
