@@ -433,3 +433,13 @@
 .tiles.disc .tile{position:relative}
 .tile-picto{position:absolute;top:.9rem;right:.9rem;width:40px;height:40px}
 .disc-strip a .strip-picto{width:22px;height:22px;flex:none}
+
+/* Visuels : pictos des cartes, illustrations d'en-tête, schémas */
+.h3i{width:1.3em;height:1.3em;vertical-align:-.25em;margin-right:.45rem;color:var(--acc);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.th-illus{float:right;width:min(34%,300px);height:auto;margin:0 0 1rem 1.5rem;shape-outside:margin-box}
+.theme-head::after{content:"";display:block;clear:both}
+@media(max-width:700px){.th-illus{float:none;display:block;width:min(62%,240px);margin:.2rem auto .8rem}}
+.schema{margin:1.2rem 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem;text-align:center}
+.schema img{width:100%;height:auto;max-width:720px;display:block;margin:auto}
+.schema figcaption{color:var(--mut);font-size:.85rem;margin-top:.5rem}
+@media print{.th-illus{width:22%}.schema{break-inside:avoid}}
