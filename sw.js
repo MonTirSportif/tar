@@ -1,12 +1,13 @@
 /* MonTirSportif – site TAR : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-tar-2026-12-02b-qqfl7-carte-cartesite-cs2-lf-somm';
+var VERSION = 'mts-tar-2026-12-08-progresser';
 var PRECACHE = [
   "./",
   "annonce.html",
   "c-est-nouveau.html",
   "deroulement.html",
   "encadrer.html",
+  "progresser-encadrer.html",
   "epreuves.html",
   "epreuves/810-fusil-repetition.html",
   "epreuves/811-fusil-modifie-gc.html",
@@ -49,7 +50,7 @@ var PRECACHE = [
   "img/picto-tar-fftir.png",
   "img/picto-thot.png",
   "js/listen.js",
-  "js/nav.js?v=20261202hdr",
+  "js/nav.js?v=20261208pe",
   "js/search.js?v=20261202",
   "js/share.js?v=20261201b",
   "manifest.webmanifest"
