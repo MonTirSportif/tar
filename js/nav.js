@@ -569,3 +569,70 @@
   window.addEventListener('appinstalled', function () { evt = null; if (b) b.hidden = true; });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', btn); else btn();
 })();
+
+/* ---------- Drapeau sur les liens qui changent de langue (MonTirSportif) ---------- */
+(function () {
+  'use strict';
+  if (window.MTS_LF) return; window.MTS_LF = 1;
+  var F = {
+    fr: '<svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#002654"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ce1126"/></svg>',
+    en: '<svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><clipPath id="mts-lf-gb"><path d="M30,20 h30 v20 z v20 h-30 z h-30 v-20 z v-20 h30 z"/></clipPath><path d="M0,0 v40 h60 v-40 z" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" clip-path="url(#mts-lf-gb)" stroke="#C8102E" stroke-width="5"/><path d="M30,0 v40 M0,20 h60" stroke="#fff" stroke-width="12"/><path d="M30,0 v40 M0,20 h60" stroke="#C8102E" stroke-width="7"/></svg>',
+    es: '<svg viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="2" fill="#AA151B"/><rect y=".5" width="3" height="1" fill="#F1BF00"/></svg>',
+    it: '<svg viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#009246"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#CE2B37"/></svg>',
+    de: '<svg viewBox="0 0 5 3" preserveAspectRatio="none" aria-hidden="true"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg>',
+    pt: '<svg viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="2" fill="#DA291C"/><rect width="1.2" height="2" fill="#046A38"/><circle cx="1.2" cy="1" r=".38" fill="#FFE900"/><circle cx="1.2" cy="1" r=".24" fill="#DA291C"/><circle cx="1.2" cy="1" r=".15" fill="#fff"/></svg>'
+  };
+  var N = {
+    fr: { fr: 'Page en français', en: 'Page en anglais', es: 'Page en espagnol', de: 'Page en allemand', it: 'Page en italien', pt: 'Page en portugais' },
+    en: { fr: 'Page in French', en: 'Page in English', es: 'Page in Spanish', de: 'Page in German', it: 'Page in Italian', pt: 'Page in Portuguese' },
+    es: { fr: 'Página en francés', en: 'Página en inglés', es: 'Página en español', de: 'Página en alemán', it: 'Página en italiano', pt: 'Página en portugués' },
+    de: { fr: 'Seite auf Französisch', en: 'Seite auf Englisch', es: 'Seite auf Spanisch', de: 'Seite auf Deutsch', it: 'Seite auf Italienisch', pt: 'Seite auf Portugiesisch' },
+    it: { fr: 'Pagina in francese', en: 'Pagina in inglese', es: 'Pagina in spagnolo', de: 'Pagina in tedesco', it: 'Pagina in italiano', pt: 'Pagina in portoghese' },
+    pt: { fr: 'Página em francês', en: 'Página em inglês', es: 'Página em espanhol', de: 'Página em alemão', it: 'Página em italiano', pt: 'Página em português' }
+  };
+  var cur = ((document.documentElement.getAttribute('lang') || 'fr').slice(0, 2)).toLowerCase();
+  if (!F[cur]) cur = 'fr';
+  var names = N[cur];
+  var css = document.createElement('style');
+  css.textContent = '.mts-lf{display:inline-block;width:1.15em;height:.77em;margin:0 0 0 .35em;vertical-align:-.04em;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.22);flex:none;line-height:0}' +
+    '.mts-lf svg{width:100%;height:100%;display:block}' +
+        '@media print{.mts-lf{box-shadow:none}}';
+  document.head.appendChild(css);
+  function target(a) {
+    var h = a.getAttribute('href');
+    if (!h || h.charAt(0) === '#' || /^(mailto|tel|javascript):/i.test(h)) return null;
+    var u; try { u = new URL(a.href, location.href); } catch (e) { return null; }
+    if (!/(^|\.)montirsportif\.com$/i.test(u.hostname) && u.hostname !== location.hostname) return null;
+    var p = u.pathname;
+    if (/\.[a-z0-9]{2,5}$/i.test(p) && !/\.html?$/i.test(p)) return null;
+    var m = p.match(/^\/(en|es|de|it|pt)(\/|$)/);
+    return m ? m[1] : 'fr';
+  }
+  function mark(root) {
+    var list = (root && root.querySelectorAll) ? root.querySelectorAll('a[href]') : [];
+    for (var i = 0; i < list.length; i++) {
+      var a = list[i];
+      if (a.hasAttribute('data-lf') || a.hasAttribute('data-noflag') || a.closest('.lang-sw,[data-noflag]')) continue;
+      var t = target(a);
+      a.setAttribute('data-lf', t || '');
+      if (!t || t === cur) continue;
+      if (a.querySelector('.mts-lf')) continue;
+      var s = document.createElement('span');
+      s.className = 'mts-lf'; s.innerHTML = F[t];
+      s.setAttribute('role', 'img'); s.setAttribute('aria-label', names[t]); s.title = names[t];
+      a.appendChild(s);
+      if (!a.hasAttribute('hreflang')) a.setAttribute('hreflang', t);
+    }
+  }
+  function go() {
+    mark(document.body);
+    if (window.MutationObserver) {
+      var pend = null;
+      new MutationObserver(function (ms) {
+        if (pend) return;
+        pend = setTimeout(function () { pend = null; mark(document.body); }, 120);
+      }).observe(document.body, { childList: true, subtree: true });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
