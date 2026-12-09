@@ -1,6 +1,6 @@
 /* MonTirSportif – site TAR : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-tar-2026-12-08-progresser-visuels-listes';
+var VERSION = 'mts-tar-2026-12-09-accessibilite';
 var PRECACHE = [
   "./",
   "img/icones.svg",
@@ -32,7 +32,7 @@ var PRECACHE = [
   "technique.html",
   "techniques-tar.html",
   "offline.html",
-  "css/site.css?v=20261124t",
+  "css/site.css?v=20261209a",
   "fonts/barlow-condensed-latin-600-normal.woff2",
   "fonts/barlow-condensed-latin-700-normal.woff2",
   "fonts/inter-latin-400-normal.woff2",

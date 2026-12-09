@@ -443,3 +443,9 @@
 .schema img{width:100%;height:auto;max-width:720px;display:block;margin:auto}
 .schema figcaption{color:var(--mut);font-size:.85rem;margin-top:.5rem}
 @media print{.th-illus{width:22%}.schema{break-inside:avoid}}
+
+/* Accessibilité clavier (audit 2026-12-09) : lien d'évitement et focus visible */
+.skip-link{position:absolute;left:.5rem;top:-4rem;z-index:10000;background:#1f2937;color:#fff!important;padding:.6rem 1rem;border-radius:8px;font-weight:600;text-decoration:none;transition:top .15s}
+.skip-link:focus{top:.5rem}
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+@media print{.skip-link{display:none}}
