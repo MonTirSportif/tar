@@ -1,6 +1,6 @@
 /* MonTirSportif – site TAR : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-tar-2026-12-09-accessibilite';
+var VERSION = 'mts-tar-2026-12-09-images';
 var PRECACHE = [
   "./",
   "img/icones.svg",
@@ -32,7 +32,7 @@ var PRECACHE = [
   "technique.html",
   "techniques-tar.html",
   "offline.html",
-  "css/site.css?v=20261209a",
+  "css/site.css?v=20261209b",
   "fonts/barlow-condensed-latin-600-normal.woff2",
   "fonts/barlow-condensed-latin-700-normal.woff2",
   "fonts/inter-latin-400-normal.woff2",
@@ -42,14 +42,14 @@ var PRECACHE = [
   "img/app/icone-192-v2.png",
   "img/app/icone-512-v2.png",
   "img/coeur.png",
-  "img/fftir-ecole-de-tir.png",
-  "img/logo.png",
-  "img/picto-actu.png",
-  "img/picto-carabine-fftir.png",
-  "img/picto-pistolet-fftir.png",
-  "img/picto-sq.png",
-  "img/picto-tar-fftir.png",
-  "img/picto-thot.png",
+  "img/fftir-ecole-de-tir.webp",
+  "img/logo.webp",
+  "img/picto-actu.webp",
+  "img/picto-carabine-fftir.webp",
+  "img/picto-pistolet-fftir.webp",
+  "img/picto-sq.webp",
+  "img/picto-tar-fftir.webp",
+  "img/picto-thot.webp",
   "js/listen.js",
   "js/nav.js?v=20261208pe",
   "js/search.js?v=20261202",

@@ -449,3 +449,6 @@
 .skip-link:focus{top:.5rem}
 a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
 @media print{.skip-link{display:none}}
+
+/* Dimensions déclarées des images (audit 2026-12-09) : garde les proportions quand le style fixe seulement la largeur */
+:where(img[width][height]){height:auto}
