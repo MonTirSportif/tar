@@ -249,7 +249,9 @@
 (function () {
   var me = document.currentScript || document.querySelector('script[src*="js/nav.js"]');
   var base = me ? me.src.replace(/js\/nav\.js(\?.*)?$/, '') : '';
+  var GL = (document.documentElement.lang || 'fr').slice(0, 2);
   var S = [
+    ['guide', ({ fr: 'Le guide', en: 'The guide', de: 'Wegweiser', es: 'La guía', it: 'La guida', pt: 'O guia' })[GL] || 'Le guide', ({ fr: 'Toutes les pages de tous les sites', en: 'All the pages of all the sites', de: 'Alle Seiten aller Websites', es: 'Todas las páginas de todos los sitios', it: 'Tutte le pagine di tutti i siti', pt: 'Todas as páginas de todos os sites' })[GL] || 'Toutes les pages de tous les sites', 'picto-guide.png'],
     ['pistol', 'Pistolet', 'Pistolet ISSF', 'picto-pistolet-fftir.png'],
     ['prep', 'Préparation', 'La préparation du tireur', 'picto-prep.png'],
     ['rifle', 'Carabine', 'Carabine ISSF', 'picto-carabine-fftir.png'],
@@ -298,7 +300,7 @@
     S.forEach(function (s) {
       var inner = '<img class="sw-ico" src="' + base + 'img/' + s[3] + '" alt=""><span>' + s[1] + '<small>' + s[2] + '</small></span>';
       h += s[0] === cur ? '<li><span class="cur" aria-current="true">' + inner + '<span class="ok" aria-hidden="true">✓</span></span></li>'
-                        : '<li><a href="https://' + s[0] + '.montirsportif.com/">' + inner + '</a></li>';
+                        : '<li><a href="' + (s[0] === 'guide' ? 'https://guide.montirsportif.com/?lang=' + GL : 'https://' + s[0] + '.montirsportif.com/') + '">' + inner + '</a></li>';
     });
     dd.innerHTML = h + '</ul>';
     sw.dataset.dd = '1'; sw.parentNode.replaceChild(dd, sw);

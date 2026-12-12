@@ -1,6 +1,6 @@
 /* MonTirSportif – site TAR : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-tar-2026-12-12-nouveau';
+var VERSION = 'mts-tar-2026-12-12-menu-guide';
 var PRECACHE = [
   "./",
   "img/icones.svg",
@@ -52,7 +52,7 @@ var PRECACHE = [
   "img/picto-tar-fftir.webp",
   "img/picto-thot.webp",
   "js/listen.js",
-  "js/nav.js?v=20261212sw",
+  "js/nav.js?v=20261212dd",
   "js/search.js?v=20261202",
   "js/share.js?v=20261201b",
   "manifest.webmanifest"
