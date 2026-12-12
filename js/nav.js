@@ -260,7 +260,7 @@
     ['tar', 'TAR', 'Tir aux armes réglementaires', 'picto-tar-fftir.png'],
     ['handi', 'Handi', 'Handi-tir et para-tir', 'picto-handy.png'],
     ['juge', 'Juge', 'Le juge-arbitre', 'picto-juge.png'],
-    ['club', 'Club', 'La vie du club', 'picto-club.png'], ['iau', MTS_L('Arbalète', 'Crossbow'), MTS_L('L’arbalète IAU : match et field', 'IAU crossbow (in French)'), 'picto-arbalete.png'], ['prov', 'Prov', 'Les matchs en Provence', 'picto-prov.png'],
+    ['club', 'Club', 'La vie du club', 'picto-club.png'], ['iau', 'Arbalète', 'L’arbalète IAU : match et field', 'picto-arbalete.png'], ['prov', 'Prov', 'Les matchs en Provence', 'picto-prov.png'],
     ['thot', 'Thot', 'Le dieu égyptien de l’écriture', 'picto-thot.png'],
     ['actu', 'Actu', 'L’actualité du tir sportif', 'picto-actu.png']
   ];
