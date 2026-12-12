@@ -604,6 +604,8 @@
     if (!h || h.charAt(0) === '#' || /^(mailto|tel|javascript):/i.test(h)) return null;
     var u; try { u = new URL(a.href, location.href); } catch (e) { return null; }
     if (!/(^|\.)montirsportif\.com$/i.test(u.hostname) && u.hostname !== location.hostname) return null;
+    /* le guide est multilingue : sa langue est dans ?lang=, pas dans le chemin */
+    if (/^guide\./i.test(u.hostname)) { var gl = (u.searchParams.get('lang') || '').toLowerCase(); return /^(en|es|de|it|pt)$/.test(gl) ? gl : 'fr'; }
     var p = u.pathname;
     if (/\.[a-z0-9]{2,5}$/i.test(p) && !/\.html?$/i.test(p)) return null;
     var m = p.match(/^\/(en|es|de|it|pt)(\/|$)/);
