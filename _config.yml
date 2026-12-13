@@ -1,0 +1,3 @@
+# Jekyll ignore les dossiers qui commencent par un point : on publie .well-known (security.txt).
+include:
+  - .well-known
