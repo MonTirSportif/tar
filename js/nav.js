@@ -147,7 +147,7 @@
     function place() { var r = document.querySelector('header').getBoundingClientRect(); m.style.top = Math.max(0, r.bottom) + 'px'; }
     function open(o) {
       m.hidden = !o; b.setAttribute('aria-expanded', String(o));
-      b.innerHTML = o ? ico('close') + 'Fermer' : ico('menu') + 'Menu';
+      b.innerHTML = o ? ico('close') + '<span class="bl">Fermer</span>' : ico('menu') + '<span class="bl">Menu</span>';
       document.body.classList.toggle('mnav-open', o); if (o) place();
     }
     b.addEventListener('click', function (e) { e.stopPropagation(); open(m.hidden); });
