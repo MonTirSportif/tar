@@ -452,3 +452,44 @@ a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visi
 
 /* Dimensions déclarées des images (audit 2026-12-09) : garde les proportions quand le style fixe seulement la largeur */
 :where(img[width][height]){height:auto}
+
+/* ---------- Stabilité au chargement (commun à tous les sites) ----------
+   Le fil d'Ariane, le sélecteur de site, les boutons Partager, Écouter et « ☆ Favori » sont posés par les scripts (js/nav.js…).
+   Leur place est réservée ici, dans la feuille de style chargée avant l'affichage : le contenu ne bouge plus quand ils arrivent.
+   Hauteurs fixes : fil d'Ariane 2rem + .7rem, boutons de la page à la taille de cible commune (--mts-cible, 44 px). Jusqu'à 860 px : « Retour » seul sur sa ligne,
+   puis Partager · Écouter · Favori sur la ligne suivante (le bouton Imprimer, caché, tient la place en attendant). */
+.crumbs{display:flex!important;align-items:center;height:2rem;margin:0 0 .7rem!important;white-space:nowrap;min-width:0;line-height:1.5;box-sizing:border-box}
+.crumbs>.site-dd,.crumbs>.site-sw{flex:none}
+.crumbs>.fil-suite{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:.1rem 0}
+.theme-head:not(:has(>.crumbs))>.back{margin-top:2.7rem}
+.hero>div:first-child:not(:has(>.crumbs))::before{content:"";display:block;height:2rem;margin-bottom:.7rem}
+.theme-head>.print-btn[onclick*="print"]{display:none}
+header .bar>.logo{min-height:38px}
+.theme-head>.back,.theme-head .share-btn,.theme-head .lis-btn,.theme-head .fav-btn,.home-tools>.print-btn,.home-tools .share-btn,.hero .lis-btn,.hero .fav-btn{height:var(--mts-cible,2.3rem);min-height:0;box-sizing:border-box}
+.theme-head>.back,.theme-head>.share-wrap,.theme-head>.lis-wrap,.theme-head>.fav-btn{vertical-align:top;margin-bottom:1rem}
+.theme-head .lis-wrap,.hero .lis-wrap{flex-wrap:nowrap}
+.fav-btn .fv-short{display:none}
+.fav-btn.mts-favc{border:1px solid var(--line,#d5dbe3);background:var(--card,#fff);color:var(--txt,#1b2430);border-radius:99px;padding:.35rem .85rem;font:inherit;font-size:.85rem;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem;margin-left:.4rem}
+.fav-btn.mts-favc[aria-pressed="true"]{border-color:#e8a200;color:var(--txt,#1b2430)}.fav-btn.mts-favc[aria-pressed="true"] b{color:#e8a200}
+.fav-btn.mts-favc b{font-weight:400;font-size:1.05rem;line-height:1}.mts-favc-seul{margin:.2rem 0 .8rem}.mts-favc-seul .fav-btn.mts-favc{margin-left:0}
+.srch-btn.mts-fh{position:relative;margin-right:.4rem}.srch-btn.mts-fh .mts-fh-e{color:#e8a200;font-size:1.1rem;line-height:1;font-weight:400;display:inline-block!important}
+.mts-fh i{font-style:normal;font-size:.68rem;font-weight:700;background:var(--acc,#e0601f);color:#fff;border-radius:99px;padding:0 .35rem;line-height:1.35}
+/* accueils sans « Naviguer dans le site » : « Écouter » et « Favori » arrivent sous le chapeau */
+.hero>div:first-child:not(:has(.lis-home,.home-tools))>.lead{margin-bottom:calc(1.15rem + var(--mts-cible,2.3rem) + 1rem)}
+/* accueil : « Naviguer dans le site » sur sa ligne, puis Partager · Écouter · Favori ; les deux lignes sont réservées */
+.home-tools{display:flex;flex-wrap:wrap;align-items:center;column-gap:.5rem;row-gap:0;min-height:calc(2 * var(--mts-cible,2.3rem) + .5rem);align-content:flex-start}
+.home-tools::after{content:"";flex-basis:100%;order:1}
+.home-tools>*{order:2}.home-tools>.print-btn:first-child{order:0;margin:0 0 .5rem;height:var(--mts-cible,2.3rem);min-height:0}
+.home-tools .share-wrap,.home-tools .lis-wrap{margin-left:0}
+@media(max-width:860px){
+  .theme-head>.back{display:flex;width:max-content;margin-bottom:.6rem}
+  .theme-head>.share-wrap,.theme-head>.print-btn+.lis-wrap{margin-left:0}
+  .theme-head:not(:has(>.share-wrap,>.lis-wrap,>.fav-btn))>.print-btn[onclick*="print"]{display:block;visibility:hidden;height:calc(var(--mts-cible,2.3rem) + 1rem);min-height:0;margin:0;padding:0;border:0}
+  .theme-head:not(:has(>.print-btn[onclick*="print"])):not(:has(>.share-wrap,>.lis-wrap,>.fav-btn))>.back{margin-bottom:calc(.6rem + var(--mts-cible,2.3rem) + 1rem)}
+  .fav-btn .fv-long{display:none}.fav-btn .fv-short{display:inline}
+}
+@media(max-width:700px){.theme-head:not(:has(>.crumbs))>.th-illus+.back{margin-top:3.5rem}}
+@media(max-width:420px){.theme-head .share-btn,.theme-head .lis-btn,.theme-head .fav-btn,.home-tools .share-btn,.hero .lis-btn,.hero .fav-btn{padding-left:.6rem;padding-right:.6rem;font-size:.8rem}}
+@media(max-width:900px){header #nav{display:none!important}}
+@media print{.fav-btn.mts-favc,.mts-fh{display:none!important}.theme-head>.back{margin-top:0!important}.hero>div:first-child::before{display:none}.theme-head>.print-btn{display:none!important}}
+/* fin stabilité au chargement */

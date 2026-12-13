@@ -318,6 +318,7 @@
     document.addEventListener('click', function (e) { if (!dd.contains(e.target)) open(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ul.hidden) { open(false); b.focus(); } });
   }
+  window.mtsSiteDD = build;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(build, 0); }); else setTimeout(build, 0);
 })();
 
@@ -741,3 +742,118 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 })();
+
+/* MonTirSportif – stabilité au chargement (commun à tous les sites).
+   Tout ce que les scripts ajoutent en haut de la page est placé en une seule fois, avant le premier affichage
+   qui suit le chargement de la page, et à une place déjà réservée par la feuille de style (bloc « Stabilité au chargement ») :
+   - le fil d'Ariane, sur une ligne de hauteur fixe, avec le sélecteur de site déjà en menu déroulant ;
+   - le bouton « ☆ Favori » de la page et le bouton « ★ Mes favoris » de l'en-tête, avec leur état connu
+     (copie locale de la liste commune, tenue à jour par https://guide.montirsportif.com/js/favoris-commun.js).
+   favoris-commun.js reprend ensuite ces mêmes boutons au lieu d'en créer d'autres. */
+(function () {
+  if (window.MTS_STAB) return; window.MTS_STAB = true;
+  var LANGS = ['fr', 'en', 'de', 'es', 'it', 'pt'];
+  var lg = (document.documentElement.getAttribute('lang') || 'fr').slice(0, 2).toLowerCase(), li = LANGS.indexOf(lg); if (li < 0) { li = 0; lg = 'fr'; }
+  var T = {
+    add: ['Favori', 'Favourite', 'Favorit', 'Favorito', 'Preferito', 'Favorito'],
+    on: ['Dans mes favoris', 'In my favourites', 'In meinen Favoriten', 'En mis favoritos', 'Nei miei preferiti', 'Nos meus favoritos'],
+    addT: ['Ajouter cette page à mes favoris', 'Add this page to my favourites', 'Diese Seite zu meinen Favoriten hinzufügen', 'Añadir esta página a mis favoritos', 'Aggiungi questa pagina ai miei preferiti', 'Adicionar esta página aos meus favoritos'],
+    remT: ['Retirer cette page de mes favoris', 'Remove this page from my favourites', 'Diese Seite aus meinen Favoriten entfernen', 'Quitar esta página de mis favoritos', 'Rimuovi questa pagina dai miei preferiti', 'Retirar esta página dos meus favoritos'],
+    mine: ['Mes favoris', 'My favourites', 'Meine Favoriten', 'Mis favoritos', 'I miei preferiti', 'Os meus favoritos'],
+    home: ['Accueil', 'Home', 'Startseite', 'Inicio', 'Home', 'Início'],
+    fil: ['Fil d’Ariane', 'Breadcrumb', 'Brotkrumennavigation', 'Ruta de navegación', 'Percorso di navigazione', 'Trilho de navegação']
+  };
+  var SKIP = /\/(plan-du-site|c-est-nouveau|navigation|mentions-legales|confidentialite|installer-appli|offline|404)\.html$/;
+  function norm(u) { try { var x = new URL(u, location.href); x.pathname = x.pathname.replace(/\/index\.html$/, '/'); x.search = ''; x.hash = ''; return x.href; } catch (e) { return ''; } }
+  var can = document.querySelector('link[rel="canonical"]'), ICI;
+  try { ICI = norm(can && can.href && new URL(can.href).hostname === location.hostname ? can.href : location.href); } catch (e) { ICI = norm(location.href); }
+  function cache() { try { var c = JSON.parse(localStorage.getItem('mts-favc-cache') || 'null'); return Array.isArray(c) ? c : null; } catch (e) { return null; } }
+  /* anciens « Mes pages » du site (si le guide n'a jamais répondu sur cet appareil) */
+  var FK = 'mts-fav' + (lg === 'fr' ? '' : '-' + (/^(de|it|pt)$/.test(lg) ? lg : 'en'));
+  function locaux() { try { var v = JSON.parse(localStorage.getItem(FK) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function cleLocale() { return window.MTS_KEY || ''; }
+  function estFavori() {
+    var c = cache(); if (c) return c.indexOf(ICI) >= 0;
+    var k = cleLocale(); return !!k && locaux().some(function (f) { return f && f.u === k; });
+  }
+  function libelle(on) {
+    return '<b aria-hidden="true">' + (on ? '★' : '☆') + '</b>' +
+      (on ? '<span class="fv-long">' + T.on[li] + '</span><span class="fv-short">' + T.add[li] + '</span>' : '<span>' + T.add[li] + '</span>');
+  }
+  window.MTS_FAV_LIBELLE = libelle;
+
+  /* ---------- fil d'Ariane : une ligne, le chemin peut être abrégé (…), sélecteur de site déjà construit ---------- */
+  function fil() {
+    var d = document.querySelector('.crumbs');
+    var back = document.querySelector('.theme-head > .back');
+    if (!d && back) {
+      /* page absente de la table du site : fil minimal, pour ne pas laisser vide la place réservée */
+      var h1 = document.querySelector('main h1');
+      d = document.createElement('div'); d.className = 'crumbs'; d.setAttribute('role', 'navigation'); d.setAttribute('aria-label', T.fil[li]);
+      var sw = document.createElement('span'); sw.className = 'site-sw'; d.appendChild(sw);
+      var acc = (window.MTS_T && window.MTS_T['index.html'] && window.MTS_T['index.html'][0]) || T.home[li];
+      d.insertAdjacentHTML('beforeend', '<span class="sep">›</span><a href="' + (window.MTS_BASE || './') + '">' + acc + '</a><span class="sep">›</span><span aria-current="page"></span>');
+      d.lastChild.textContent = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : document.title.split(/ [–|-] /)[0];
+      back.parentNode.insertBefore(d, back);
+    }
+    if (!d) return;
+    if (window.mtsSiteDD) { try { window.mtsSiteDD(); } catch (e) {} }
+    if (!d.querySelector('.fil-suite')) {
+      var s = document.createElement('span'); s.className = 'fil-suite';
+      var first = d.querySelector('.site-dd, .site-sw');
+      Array.prototype.slice.call(d.childNodes).forEach(function (n) { if (n !== first) s.appendChild(n); });
+      d.appendChild(s);
+    }
+  }
+
+  /* ---------- bouton « ☆ Favori » de la page ---------- */
+  function favori() {
+    if (document.querySelector('.fav-btn.mts-favc') || document.getElementById('introuvable') || SKIP.test(location.pathname) || document.querySelector('meta[http-equiv="refresh"]')) return;
+    var on = estFavori();
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fav-btn mts-favc';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.title = on ? T.remT[li] : T.addT[li]; b.innerHTML = libelle(on);
+    /* tant que le guide n'a pas répondu : favori gardé sur cet appareil (repris ensuite dans la liste commune) */
+    b.addEventListener('click', function () {
+      if (b.getAttribute('data-favc')) return;
+      var k = cleLocale(); if (!k) return;
+      var l = locaux(), i = -1; l.forEach(function (f, j) { if (f && f.u === k) i = j; });
+      var h = document.querySelector('main h1'), t = h ? h.textContent.replace(/\s+/g, ' ').trim() : document.title;
+      if (i >= 0) l.splice(i, 1); else l.unshift({ u: k, t: t });
+      try { localStorage.setItem(FK, JSON.stringify(l)); } catch (e) {}
+      var o = i < 0; b.setAttribute('aria-pressed', o ? 'true' : 'false'); b.title = o ? T.remT[li] : T.addT[li]; b.innerHTML = libelle(o);
+    });
+    var vieux = document.querySelector('.fav-btn:not(.mts-favc)');
+    if (vieux) { vieux.parentNode.replaceChild(b, vieux); return; }
+    var c = document.querySelector('.theme-head') || document.querySelector('.hero > div');
+    var ref = c && (c.querySelector('.lis-btn') || c.querySelector('.share-wrap') || c.querySelector('.print-btn') || c.querySelector('.back'));
+    if (ref) { ref.parentNode.insertBefore(b, ref.nextSibling); return; }
+    var h1 = document.querySelector('main h1') || document.querySelector('h1'); if (!h1) return;
+    var p = document.createElement('p'); p.className = 'mts-favc-seul'; p.appendChild(b);
+    h1.parentNode.insertBefore(p, h1.nextSibling);
+  }
+
+  /* ---------- bouton « ★ Mes favoris » de l'en-tête ---------- */
+  function haut() {
+    if (document.querySelector('.mts-fh')) return;
+    var s = document.getElementById('srch-btn'), bar = document.querySelector('header .bar');
+    if (!s && !bar) return;
+    var c = cache(), k = c ? c.length : 0;
+    var h = document.createElement('button'); h.type = 'button'; h.className = 'srch-btn mts-fh';
+    h.innerHTML = '<b class="mts-fh-e" aria-hidden="true">★</b><span>' + T.mine[li] + '</span>' + (k ? '<i>' + k + '</i>' : '');
+    h.title = T.mine[li]; h.setAttribute('aria-label', T.mine[li] + (k ? ' (' + k + ')' : ''));
+    /* avant la réponse du guide : ouvre la liste dès qu'elle est prête */
+    h.addEventListener('click', function () { if (!h.getAttribute('data-favc') && window.mtsFav && window.mtsFav.open) window.mtsFav.open(); });
+    if (s) s.parentNode.insertBefore(h, s); else bar.appendChild(h);
+  }
+
+  function stab() {
+    try { fil(); } catch (e) {} try { haut(); } catch (e) {}
+    /* « Écouter » (js/listen.js) se pose juste après : « Favori » prend place à côté de lui, dans la même ligne réservée */
+    if (!document.querySelector('.lis-btn') && 'speechSynthesis' in window) setTimeout(function () { try { favori(); } catch (e) {} }, 0);
+    else { try { favori(); } catch (e) {} }
+  }
+  /* écouté sur window : passe après tous les scripts de la page (partager, écouter…), dans la même étape, donc sans affichage intermédiaire */
+  /* nav.js peut être chargé avec defer (avant DOMContentLoaded) : on attend quand même la fin des scripts de la page */
+  if (document.readyState === 'complete') stab(); else { window.addEventListener('DOMContentLoaded', stab); window.addEventListener('load', stab); }
+})();
+/* fin stabilité au chargement */
