@@ -490,6 +490,17 @@ header .bar>.logo{min-height:38px}
 }
 @media(max-width:700px){.theme-head:not(:has(>.crumbs))>.th-illus+.back{margin-top:3.5rem}}
 @media(max-width:420px){.theme-head .share-btn,.theme-head .lis-btn,.theme-head .fav-btn,.home-tools .share-btn,.hero .lis-btn,.hero .fav-btn{padding-left:.6rem;padding-right:.6rem;font-size:.8rem}}
+@media(max-width:430px){
+  /* en-tête sur une ligne : écarts resserrés, logo plus petit, boutons à 44 px (cible commune) sans marge en plus */
+  html body header .bar{flex-wrap:nowrap;gap:.1rem;padding-left:.35rem;padding-right:.35rem}
+  html body header .bar>.logo{flex:0 1 auto;min-width:44px}html body header .bar>.logo img{height:28px;width:auto;max-width:100%}
+  html body header .bar>:not(.logo){flex:none}
+  html body header .srch-btn,html body header .srch-btn.mts-fh,html body header .lang-sw{margin-left:0;margin-right:0}
+  html body header .lang-sw>button{padding:0 .25rem;gap:.15rem}
+  html body header .big-btn{padding:0;min-width:44px;justify-content:center}
+  html body header .burger{padding:0 .4rem}
+  html body header .sqg-status{padding:.4rem .45rem;margin-right:0}
+}
 @media(max-width:900px){header #nav{display:none!important}}
 @media print{.fav-btn.mts-favc,.mts-fh{display:none!important}.theme-head>.back{margin-top:0!important}.hero>div:first-child::before{display:none}.theme-head>.print-btn{display:none!important}}
 /* fin stabilité au chargement */
