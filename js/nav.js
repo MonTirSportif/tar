@@ -260,6 +260,7 @@
     ['tar', 'TAR', 'Tir aux armes réglementaires', 'picto-tar-fftir.png'],
     ['handi', 'Handi', 'Handi-tir et para-tir', 'picto-handy.png'],
     ['juge', 'Juge', 'Le juge-arbitre', 'picto-juge.png'],
+    ['qcm', 'QCM', 'Les QCM du tir sportif', 'picto-qcm.png'],
     ['club', 'Club', 'La vie du club', 'picto-club.png'], ['iau', 'Arbalète', 'L’arbalète IAU : match et field', 'picto-arbalete.png'], ['prov', 'Prov', 'Les matchs en Provence', 'picto-prov.png'],
     ['thot', 'Thot', 'Le dieu égyptien de l’écriture', 'picto-thot.png'],
     ['actu', 'Actu', 'L’actualité du tir sportif', 'picto-actu.png']
@@ -288,7 +289,7 @@
     for (var i = 0; i < S.length; i++) if (S[i][0] === h) return S[i][0];
     var t = (sw.querySelector('.on') || sw).textContent || '';
     for (var j = 0; j < S.length; j++) if (t.indexOf(S[j][1]) >= 0) return S[j][0];
-    var m = location.pathname.match(/\/(pistol|prep|rifle|edt|sq|thot|tar|handi|juge|club|iau|prov|actu)\//); return m ? m[1] : 'pistol';
+    var m = location.pathname.match(/\/(pistol|prep|rifle|edt|sq|thot|tar|handi|juge|qcm|club|iau|prov|actu)\//); return m ? m[1] : 'pistol';
   }
   function build() {
     var sw = document.querySelector('.crumbs .site-sw');
