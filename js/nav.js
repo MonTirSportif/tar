@@ -863,3 +863,11 @@
   if (document.readyState === 'complete') stab(); else { window.addEventListener('DOMContentLoaded', stab); window.addEventListener('load', stab); }
 })();
 /* fin stabilité au chargement */
+
+/* MonTirSportif – « ↑ Haut de page » posé directement dans <main> : aligné sur la largeur du contenu (1100 px), pas sur le bord de l'écran */
+(function () {
+  if (document.getElementById('mts-hp-css')) return;
+  var st = document.createElement('style'); st.id = 'mts-hp-css';
+  st.textContent = 'main>.haut-page{max-width:1100px;margin-left:auto!important;margin-right:auto!important;padding:0 1rem;box-sizing:border-box}';
+  (document.head || document.documentElement).appendChild(st);
+})();
