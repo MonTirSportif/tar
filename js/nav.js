@@ -38,6 +38,7 @@
     'decouvrir-tar.html': ['Découvrir le TAR', 'index.html'],
     'reglement-documents.html': ['Le règlement et les documents', 'index.html'],
     'questions-frequentes.html': ['Questions fréquentes', 'index.html'],
+    'ras-le-cut-2026.html': ['Le ras le cut 2026', 'reglement-documents.html'],
     'securite-pas-de-tir.html': ['Sécurité et gestion du pas de tir', 'progresser-encadrer.html'],
     'moniteur-tar.html': ['Devenir moniteur TAR', 'progresser-encadrer.html'],
     'progresser-encadrer.html': ['Progresser et encadrer', 'index.html'],

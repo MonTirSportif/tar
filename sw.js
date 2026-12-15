@@ -1,6 +1,6 @@
 /* MonTirSportif – site TAR : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-tar-2026-12-15-sous-pages';
+var VERSION = 'mts-tar-2026-12-15-ras-le-cut';
 var PRECACHE = [
   "./",
   "img/icones.svg",
@@ -10,6 +10,7 @@ var PRECACHE = [
   "decouvrir-tar.html",
   "reglement-documents.html",
   "questions-frequentes.html",
+  "ras-le-cut-2026.html",
   "encadrer.html",
   "progresser-encadrer.html",
   "epreuves.html",
