@@ -49,7 +49,15 @@
     'c-est-nouveau.html': ["C'est nouveau", 'index.html'],
     'navigation.html': ['Naviguer dans le site', 'index.html'],
     'annonce.html': ['Mon annonce', 'index.html'],
-    'plan-du-site.html': ['Plan du site', 'index.html']
+    'plan-du-site.html': ['Plan du site', 'index.html'],
+    'outils.html': ['Mes outils', 'index.html'],
+    'sequenceur.html': ['Le séquenceur de match', 'outils.html'],
+    'mes-scores.html': ['Mes scores et le ras le cut', 'outils.html'],
+    'reglages.html': ['Mes réglages par arme', 'outils.html'],
+    'controle-avant-match.html': ['Le contrôle avant match', 'outils.html'],
+    'commandements.html': ['Les commandements', 'outils.html'],
+    'suivi-moniteur.html': ['Mon parcours de moniteur TAR', 'outils.html'],
+    'seance-initiation.html': ['La fiche de séance d’initiation', 'outils.html']
   };
   window.MTS_T = T; window.MTS_KEY = key; window.MTS_BASE = base;
 

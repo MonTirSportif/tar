@@ -1,7 +1,16 @@
 /* MonTirSportif – site TAR : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-tar-2026-12-16-reglement-2026-2027';
+var VERSION = 'mts-tar-2026-12-22-outils';
 var PRECACHE = [
+  "outils.html",
+  "sequenceur.html",
+  "mes-scores.html",
+  "reglages.html",
+  "controle-avant-match.html",
+  "commandements.html",
+  "suivi-moniteur.html",
+  "seance-initiation.html",
+  "js/compte-pont.js?v=1",
   "./",
   "img/icones.svg",
   "annonce.html",
