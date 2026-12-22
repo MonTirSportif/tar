@@ -1,6 +1,6 @@
 /* MonTirSportif – site TAR : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-tar-2026-12-22-timers';
+var VERSION = 'mts-tar-2026-12-22-noms-timers';
 var PARTAGE = [
   "https://pistol.montirsportif.com/css/mts-commun.css",
   "https://pistol.montirsportif.com/js/footer-commun.js",

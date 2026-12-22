@@ -51,7 +51,7 @@
     'annonce.html': ['Mon annonce', 'index.html'],
     'plan-du-site.html': ['Plan du site', 'index.html'],
     'outils.html': ['Mes outils', 'index.html'],
-    'sequenceur.html': ['Le séquenceur de match', 'outils.html'],
+    'sequenceur.html': ['Le timer de match', 'outils.html'],
     'mes-scores.html': ['Mes scores et le ras le cut', 'outils.html'],
     'reglages.html': ['Mes réglages par arme', 'outils.html'],
     'controle-avant-match.html': ['Le contrôle avant match', 'outils.html'],
