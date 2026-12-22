@@ -95,8 +95,8 @@
 <label class="f" style="flex:1 1 220px">Après « Chargez » <select id="sq-ch"><option value="0">j’attends mon signal (bouton Prêt)</option><option value="15">15 secondes</option><option value="30" selected>30 secondes</option><option value="60">1 minute</option></select></label>
 <label><input type="checkbox" id="sq-prep" checked> 5 min de préparation</label></div>
 <div class="sq-disp" id="sq-disp"><div class="sq-p" id="sq-p">Prêt</div><div class="sq-c" id="sq-c">—</div><div class="sq-t" id="sq-t">0:00</div><div class="sq-i" id="sq-i"></div></div>
-<div class="btns"><button type="button" class="btn" id="sq-go">Commencer</button><button type="button" class="btn" id="sq-pret" hidden>Prêt</button>
-<button type="button" class="btn sec" id="sq-skip">Étape suivante</button><button type="button" class="btn sec" id="sq-secu">Arrêt de sécurité</button><button type="button" class="btn sec" id="sq-raz">Recommencer</button><button type="button" class="btn sec" id="sq-fs">Plein écran</button></div>
+<div class="btns"><button type="button" class="btn" id="sq-go">Démarrer</button><button type="button" class="btn" id="sq-pret" hidden>Prêt</button>
+<button type="button" class="btn sec" id="sq-pause" disabled>Pause</button><button type="button" class="btn sec" id="sq-skip">Étape suivante</button><button type="button" class="btn sec" id="sq-secu">■ Cessez le tir</button><button type="button" class="btn sec" id="sq-raz">Remettre à zéro</button><button type="button" class="btn sec" id="sq-fs">Plein écran</button></div>
 <ol class="sq-plan" id="sq-plan"></ol>
 <p class="note">Un outil d’entraînement : en compétition, seuls comptent les commandements de l’arbitre. Le délai entre « Attention » et « Tirez » est ici de 3 secondes.</p>
 </div>
@@ -112,6 +112,8 @@
 <script src="https://pistol.montirsportif.com/js/footer-commun.js" defer></script>
 </footer>
 
+<script src="js/timer-commun.js?v=1"></script>
+<script>MTS_TIMER.init({ecran:'#sq-disp',temps:'#sq-t',cmd:'#sq-c',boutons:document.getElementById('sq-go').parentNode,etats:{ch:'bleu',att:'rouge',tir:'vert',stop:'rouge'},plein:'#sq-fs',roles:{go:'#sq-go',pause:'#sq-pause',suite:'#sq-skip',zero:'#sq-raz',stop:'#sq-secu'}});</script>
 <script src="js/share.js?v=20261201bq14"></script>
 <script src="js/nav.js?v=20261215hp" defer></script>
 <script src="js/search.js?v=20261212arbq14" data-base=""></script>
@@ -123,8 +125,9 @@ function coup(t0,d){var c=ac();if(!c)return;var o=c.createOscillator(),g=c.creat
 g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.35,t0+.02);g.gain.setValueAtTime(.35,t0+d-.04);g.gain.linearRampToValueAtTime(0,t0+d);o.connect(g);g.connect(c.destination);o.start(t0);l.start(t0);o.stop(t0+d+.02);l.stop(t0+d+.02);}
 /* 'long' : un coup long (TIREZ, STOP) ; 'brefs' : plusieurs coups brefs (arrêt de sécurité) */
 function siffler(k){var c=ac();if(!c)return;var t=c.currentTime+.05;if(k==='brefs'){for(var i=0;i<6;i++)coup(t+i*.26,.13);}else coup(t,1.1);}
-function dire(txt,fin){try{if(!window.speechSynthesis){if(fin)setTimeout(fin,600);return;}var u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.rate=.95;
-var v=speechSynthesis.getVoices().filter(function(x){return /^fr/i.test(x.lang);})[0];if(v)u.voice=v;if(fin)u.onend=fin;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){if(fin)setTimeout(fin,600);}}
+/* « fin » est appelée une seule fois, même si la voix est coupée ou reste muette */
+function dire(txt,suite){var f=0,fin=suite&&function(){if(!f){f=1;suite();}};if(fin)setTimeout(fin,2500+90*txt.length);try{if(!window.speechSynthesis){if(fin)setTimeout(fin,600);return;}var u=new SpeechSynthesisUtterance(txt);u.lang='fr-FR';u.rate=.95;
+var v=speechSynthesis.getVoices().filter(function(x){return /^fr/i.test(x.lang);})[0];if(v)u.voice=v;if(fin){u.onend=fin;u.onerror=function(){setTimeout(fin,300);};}speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){if(fin)setTimeout(fin,600);}}
 
 (function(){
 var EP=window.TAR_EP;function $(i){return document.getElementById(i);}
@@ -136,7 +139,11 @@ function garder(){try{localStorage.setItem('mts-tar-seq',JSON.stringify({voix:$(
 function ep(){for(var i=0;i<EP.length;i++)if(EP[i].n===$('sq-ep').value)return EP[i];return EP[0];}
 function fmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
 /* le plan : une liste d'étapes {k: 'dire'|'prep'|'charger'|'att'|'tir', txt, s, lab} */
-var P=[],i=-1,tm=null,left=0,last=0,attente=null;
+var P=[],i=-1,tm=null,left=0,last=0,attente=null,pause=false,arret=false,suspendu=null,tour=0;function TC(n,a){try{if(window.MTS_TIMER)MTS_TIMER[n](a);}catch(e){}}
+/* une étape différée attend la fin de la pause ; « tour » évite qu’une phrase finie trop tard relance une étape déjà quittée */
+function plusTard(fn,ms){var t=tour;attente=setTimeout(function(){if(t!==tour)return;if(pause)suspendu=fn;else fn();},ms);}
+function enTour(fn){var t=tour;return function(){if(t===tour)fn();};}
+function mettrePause(on){pause=on;TC('pause',on);$('sq-pause').textContent=on?'Reprendre':'Pause';if(!on){last=Date.now();var s=suspendu;suspendu=null;if(s)s();}}
 function plan(){var e=ep();P=[{k:'dire',c:'LE PAS DE TIR EST ACTIF… SORTEZ VOS ARMES',lab:'Avant : sortir l’arme au poste, canon vers la butte'}];
 if($('sq-prep').checked)P.push({k:'prep',s:300,c:'PRÉPARATION',lab:'5 min de préparation'});
 e.seq.forEach(function(x){P.push({k:'charger',c:'CHARGEZ',lab:'',info:x[0]+' : '+x[1],p:x[0]});if(x[3])P.push({k:'att',c:'ATTENTION',p:x[0],lab:''});P.push({k:'tir',s:x[2],c:'TIREZ',lab:x[0]+' : '+x[1]+' en '+(x[2]>=60?(x[2]/60)+' min':x[2]+' s'),p:x[0],det:x[1]});});
@@ -146,22 +153,22 @@ function affiche(p,c,s,info,cls){$('sq-p').textContent=p;$('sq-c').textContent=c
 Array.prototype.forEach.call(document.querySelectorAll('#sq-plan li'),function(li){var j=+li.dataset.j;li.className=j===i?'on':j<i?'fait':'';});}
 function voix(t,fin){if($('sq-voix').checked)dire(t.replace(/…/g,', ').toLowerCase(),fin);else if(fin)setTimeout(fin,500);}
 function sif(k){if($('sq-sif').checked)siffler(k);}
-function stopTm(){clearInterval(tm);tm=null;clearTimeout(attente);attente=null;$('sq-pret').hidden=true;}
-function suivant(){stopTm();i++;if(i>=P.length){affiche('Terminé','—',0,'Bonne séance !');$('sq-go').disabled=false;$('sq-go').textContent='Recommencer';return;}
+function stopTm(){tour++;suspendu=null;clearInterval(tm);tm=null;clearTimeout(attente);attente=null;$('sq-pret').hidden=true;}
+function suivant(){stopTm();if(pause)mettrePause(false);if(arret){arret=false;}i++;$('sq-pause').disabled=i>=P.length;if(i>=P.length){TC('marche',false);affiche('Terminé','—',0,'Bonne séance !');$('sq-go').disabled=false;$('sq-go').textContent='Recommencer';return;}
 var x=P[i];
-if(x.k==='dire'){affiche(i===0?'Avant':'Fin',x.c,0,x.lab,'ch');voix(x.c,function(){attente=setTimeout(suivant,i===0?2500:1500);});}
-else if(x.k==='prep'){left=x.s;affiche('Préparation',x.c,left,'Se mettre en position, viser ; tir à sec avec l’accord de l’arbitre.','');compte(function(){suivant();});}
+if(x.k==='dire'){affiche(i===0?'Avant':'Fin',x.c,0,x.lab,'ch');voix(x.c,enTour(function(){plusTard(suivant,i===0?2500:1500);}));}
+else if(x.k==='prep'){left=x.s;affiche('Préparation',x.c,left,'Se mettre en position, viser ; tir à sec avec l’accord de l’arbitre.','ch');compte(function(){suivant();});}
 else if(x.k==='charger'){affiche(x.p,x.c,0,x.info,'ch');voix('Chargez');var d=+$('sq-ch').value;if(d){left=d;compte(suivant,true);}else{$('sq-pret').hidden=false;}}
-else if(x.k==='att'){affiche(x.p,x.c,0,'','att');voix('Attention');attente=setTimeout(suivant,3000);}
-else if(x.k==='tir'){left=x.s;affiche(x.p,'TIREZ',left,x.det,'tir');sif('long');voix('Tirez');compte(function(){affiche(x.p,'STOP',0,x.det,'stop');sif('long');voix('Stop',function(){attente=setTimeout(suivant,1500);});});}}
-function compte(fin,silence){last=Date.now();tm=setInterval(function(){var n=Date.now();left-=(n-last)/1000;last=n;$('sq-t').textContent=fmt(left);if(left<=0){stopTm();fin();}},200);}
-$('sq-go').onclick=function(){ac();plan();$('sq-go').disabled=true;suivant();};
+else if(x.k==='att'){affiche(x.p,x.c,0,'','att');voix('Attention');plusTard(suivant,3000);}
+else if(x.k==='tir'){left=x.s;affiche(x.p,'TIREZ',left,x.det,'tir');sif('long');voix('Tirez');compte(function(){affiche(x.p,'STOP',0,x.det,'stop');sif('long');voix('Stop',enTour(function(){plusTard(suivant,1500);}));});}}
+function compte(fin,silence){last=Date.now();tm=setInterval(function(){var n=Date.now();if(pause){last=n;return;}left-=(n-last)/1000;last=n;$('sq-t').textContent=fmt(left);if(left<=0){stopTm();fin();}},200);}
+$('sq-go').onclick=function(){ac();plan();$('sq-go').disabled=true;TC('marche',true);suivant();};
+$('sq-pause').onclick=function(){if(!this.disabled)mettrePause(!pause);};
 $('sq-pret').onclick=function(){$('sq-pret').hidden=true;suivant();};
 $('sq-skip').onclick=function(){if(i<0){$('sq-go').onclick();return;}try{speechSynthesis.cancel();}catch(e){}suivant();};
-$('sq-secu').onclick=function(){stopTm();sif('brefs');voix('Cessez le tir. Arrêt de sécurité.');affiche('Arrêt de sécurité','CESSEZ LE TIR',0,'Touchez « Étape suivante » pour reprendre à l’étape suivante.','stop');};
-$('sq-raz').onclick=function(){stopTm();try{speechSynthesis.cancel();}catch(e){}$('sq-go').disabled=false;$('sq-go').textContent='Commencer';plan();};
+$('sq-secu').onclick=function(){stopTm();if(pause)mettrePause(false);arret=true;$('sq-pause').disabled=true;sif('brefs');voix('Cessez le tir. Arrêt de sécurité.');affiche('Arrêt de sécurité','CESSEZ LE TIR',0,'Touchez « Étape suivante » pour reprendre.','stop');/* la reprise repart toujours du début de la série, à « Chargez » : jamais directement à « Tirez » */if(i>=0&&i<P.length){while(i>0&&(P[i].k==='tir'||P[i].k==='att'))i--;i--;}};
+$('sq-raz').onclick=function(){stopTm();if(pause)mettrePause(false);arret=false;$('sq-pause').disabled=true;TC('marche',false);try{speechSynthesis.cancel();}catch(e){}$('sq-go').disabled=false;$('sq-go').textContent='Démarrer';plan();};
 $('sq-ep').onchange=function(){$('sq-raz').onclick();};
-$('sq-fs').onclick=function(){var d=$('sq-disp');if(document.fullscreenElement)document.exitFullscreen();else if(d.requestFullscreen)d.requestFullscreen();};
 plan();
 })();
 </script>

@@ -1,7 +1,15 @@
 /* MonTirSportif – site TAR : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-tar-2026-12-22-lien-guide-epreuves';
-var PRECACHE = [
+var VERSION = 'mts-tar-2026-12-22-timers';
+var PARTAGE = [
+  "https://pistol.montirsportif.com/css/mts-commun.css",
+  "https://pistol.montirsportif.com/js/footer-commun.js",
+  "https://pistol.montirsportif.com/js/voix-commune.js?v=1",
+  "https://pistol.montirsportif.com/fonts/luciole-latin-400-normal.woff2",
+  "https://pistol.montirsportif.com/fonts/luciole-latin-700-normal.woff2"
+];
+var PRECACHE = PARTAGE.concat([
+  "js/timer-commun.js?v=1",
   "outils.html",
   "sequenceur.html",
   "mes-scores.html",
@@ -69,7 +77,7 @@ var PRECACHE = [
   "js/search.js?v=20261212arbq14",
   "js/share.js?v=20261201bq14",
   "manifest.webmanifest"
-];
+]);
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) {
@@ -94,6 +102,11 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
+  /* Socle partagé des sites MonTirSportif (style, police, voix) : réseau d'abord, copie enregistrée au stand sans réseau */
+  if (url.origin === 'https://pistol.montirsportif.com' && PARTAGE.indexOf(req.url) >= 0) {
+    e.respondWith(fetch(req).catch(function () { return caches.match(req.url).then(function (r) { return r || Response.error(); }); }));
+    return;
+  }
   if (url.origin !== location.origin) return; /* Google, YouTube… : jamais interceptés */
 
   /* Pages : réseau d'abord (pour avoir la dernière version), sinon la copie enregistrée */
