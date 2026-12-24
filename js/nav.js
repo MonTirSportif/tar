@@ -274,7 +274,7 @@
     ['juge', 'Juge', 'Le juge-arbitre', 'picto-juge.png'],
     ['qcm', 'QCM', 'Les QCM du tir sportif', 'picto-qcm.png'],
     ['secu', 'Sécurité', 'Les règles de sécurité', 'picto-secu.png'],
-    ['club', 'Club', 'La vie du club', 'picto-club.png'], ['iau', 'Arbalète', 'L’arbalète IAU : match et field', 'picto-arbalete.png'], ['prov', 'Prov', 'Les matchs en Provence', 'picto-prov.png'],
+    ['club', 'Club', 'La vie du club', 'picto-club.png'], ['iau', 'Arbalète', 'L’arbalète IAU : match et field', 'picto-arbalete.png'], ['mlaic', 'Armes anciennes', 'Le tir aux armes anciennes (MLAIC)', 'picto-mlaic.png'], ['prov', 'Prov', 'Les matchs en Provence', 'picto-prov.png'],
     ['thot', 'Thot', 'Le dieu égyptien de l’écriture', 'picto-thot.png'],
     ['actu', 'Actu', 'L’actualité du tir sportif', 'picto-actu.png']
   ];

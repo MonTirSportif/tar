@@ -1,6 +1,6 @@
 /* MonTirSportif – site TAR : fonctionnement hors connexion (application installable).
    À chaque modification importante du site, augmenter VERSION pour que les téléphones récupèrent la nouvelle version. */
-var VERSION = 'mts-tar-2026-12-22-noms-timers';
+var VERSION = 'mts-tar-2026-12-24-mlaic';
 var PARTAGE = [
   "https://pistol.montirsportif.com/css/mts-commun.css",
   "https://pistol.montirsportif.com/js/footer-commun.js",
@@ -73,7 +73,7 @@ var PRECACHE = PARTAGE.concat([
   "img/picto-tar-fftir.webp",
   "img/picto-thot.webp",
   "js/listen.js",
-  "js/nav.js?v=20261214secu",
+  "js/nav.js?v=20261224mlaic",
   "js/search.js?v=20261212arbq14",
   "js/share.js?v=20261201bq14",
   "manifest.webmanifest"
